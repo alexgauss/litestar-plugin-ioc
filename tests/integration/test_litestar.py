@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import ClassVar
 
 import httpx
 import pytest
@@ -35,7 +36,7 @@ async def test_controller_injection_and_application_singleton() -> None:
 
     class TestController(Controller):
         path = "/users"
-        dependencies = {"service": autowired(Service)}
+        dependencies: ClassVar = {"service": autowired(Service)}
 
         @get("/")
         async def index(self, service: Service) -> dict[str, int]:
@@ -56,7 +57,7 @@ async def test_request_scoped_component_is_reused_per_request() -> None:
 
     class TestController(Controller):
         path = "/scope"
-        dependencies = {"unit": autowired(UnitOfWork)}
+        dependencies: ClassVar = {"unit": autowired(UnitOfWork)}
 
         @get("/")
         async def index(self, unit: UnitOfWork) -> dict[str, int]:
@@ -75,7 +76,7 @@ async def test_multiple_applications_have_isolated_containers() -> None:
         pass
 
     class TestController(Controller):
-        dependencies = {"pool": autowired(Pool)}
+        dependencies: ClassVar = {"pool": autowired(Pool)}
 
         @get("/")
         async def index(self, pool: Pool) -> dict[str, int]:

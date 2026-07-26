@@ -1,7 +1,7 @@
-from typing import TypeVar
+from typing import Any, TypeVar, cast
 
-from litestar.di import Provide
 from litestar import Request
+from litestar.di import Provide
 
 T = TypeVar("T")
 
@@ -11,11 +11,11 @@ class AutowiredProvide(Provide):
         self.component_type = component_type
         super().__init__(self._provide, use_cache=False)
 
-    async def _provide(self, request: Request) -> T:
+    async def _provide(self, request: Request[Any, Any, Any]) -> T:
         from .plugin import resolve_from_request
 
-        return await resolve_from_request(request, self.component_type)
+        return await resolve_from_request(request, cast(type[T], self.component_type))
 
 
-def autowired(component_type: type[T]) -> AutowiredProvide:
+def autowired[T](component_type: type[T]) -> AutowiredProvide:
     return AutowiredProvide(component_type)

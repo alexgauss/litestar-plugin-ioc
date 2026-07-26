@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from contextlib import AsyncExitStack, ExitStack
 from typing import TYPE_CHECKING, TypeVar
 
@@ -8,7 +10,7 @@ T = TypeVar("T")
 
 
 class Scope:
-    def __init__(self, container: "Container") -> None:
+    def __init__(self, container: Container) -> None:
         self.container = container
         self.request_instances: dict[type[object], object] = {}
         self._exit_stack = ExitStack()

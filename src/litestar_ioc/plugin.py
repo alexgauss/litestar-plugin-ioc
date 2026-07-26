@@ -1,4 +1,4 @@
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from litestar import Litestar, Request
 from litestar.config.app import AppConfig
@@ -14,7 +14,7 @@ _CONTAINER_KEY = "__litestar_ioc_container__"
 _SCOPE_KEY = "__litestar_ioc_scope__"
 
 
-async def resolve_from_request(request: object, component_type: type[T]) -> T:
+async def resolve_from_request[T](request: object, component_type: type[T]) -> T:
     if not isinstance(request, Request):
         raise ContainerNotAvailableError("Autowired dependencies require a Litestar Request.")
     scope = request.scope.get(_SCOPE_KEY)
@@ -22,8 +22,8 @@ async def resolve_from_request(request: object, component_type: type[T]) -> T:
         container = request.app.state.get(_CONTAINER_KEY)
         if container is None:
             raise ContainerNotAvailableError("No IoC container is attached to the Litestar application.")
-        return container.resolve(component_type)
-    return await scope.resolve_async(component_type)
+        return cast(T, container.resolve(component_type))
+    return cast(T, await cast(Any, scope).resolve_async(component_type))
 
 
 class IoCScopeMiddleware:
@@ -34,7 +34,7 @@ class IoCScopeMiddleware:
         if scope.get("type") not in {"http", "websocket"}:
             await self.app(scope, receive, send)
             return
-        container = Litestar.from_scope(scope).state.get(_CONTAINER_KEY)
+        container = Litestar.from_scope(cast(Any, scope)).state.get(_CONTAINER_KEY)
         if container is None:
             await self.app(scope, receive, send)
             return
@@ -54,7 +54,9 @@ def _iter_dependencies(value: Any) -> list[AutowiredProvide]:
 
 
 def _collect_roots(route_handlers: list[Any], app_dependencies: dict[str, Any]) -> set[type[object]]:
-    roots = {item.component_type for item in app_dependencies.values() if isinstance(item, AutowiredProvide)}
+    roots: set[type[object]] = {
+        item.component_type for item in app_dependencies.values() if isinstance(item, AutowiredProvide)
+    }
     pending = list(route_handlers)
     seen: set[int] = set()
     while pending:
@@ -73,7 +75,7 @@ class IoCPlugin(InitPlugin):
         roots = _collect_roots(list(app_config.route_handlers), app_config.dependencies)
         container = Container(roots)
         app_config.state[_CONTAINER_KEY] = container
-        app_config.middleware.append(DefineMiddleware(IoCScopeMiddleware))
+        app_config.middleware.append(DefineMiddleware(IoCScopeMiddleware))  # type: ignore[arg-type]
 
         async def startup() -> None:
             await container.start()

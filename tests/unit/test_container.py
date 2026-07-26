@@ -57,7 +57,7 @@ def test_missing_annotation_fails_at_compile_time() -> None:
 
 def test_cycles_and_captive_dependencies_fail() -> None:
     class A:
-        def __init__(self, b: "B") -> None:
+        def __init__(self, b: object) -> None:
             pass
 
     class B:

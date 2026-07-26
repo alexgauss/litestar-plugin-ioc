@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 from contextlib import AsyncExitStack, ExitStack
-from typing import TypeVar
+from typing import Any, TypeVar, cast
 
 from .definitions import ComponentDefinition
 from .discovery import GraphCompiler
@@ -32,12 +32,12 @@ class Container:
         if definition.lifetime is Lifetime.SINGLETON:
             if component_type not in self.singleton_instances:
                 self.singleton_instances[component_type] = self._construct(definition, scope)
-            return self.singleton_instances[component_type]  # type: ignore[return-value]
+            return cast(T, self.singleton_instances[component_type])
         if definition.lifetime is Lifetime.REQUEST and scope is not None:
             if component_type not in scope.request_instances:
                 scope.request_instances[component_type] = self._construct(definition, scope)
-            return scope.request_instances[component_type]  # type: ignore[return-value]
-        return self._construct(definition, scope)
+            return cast(T, scope.request_instances[component_type])
+        return cast(T, self._construct(definition, scope))
 
     async def _resolve_async(self, component_type: type[T], scope: Scope) -> T:
         definition = self.definitions.get(component_type)
@@ -48,14 +48,14 @@ class Container:
                 instance = self._construct(definition, scope)
                 await self._enter(instance, self._exit_stack, self._async_exit_stack)
                 self.singleton_instances[component_type] = instance
-            return self.singleton_instances[component_type]  # type: ignore[return-value]
+            return cast(T, self.singleton_instances[component_type])
         if definition.lifetime is Lifetime.REQUEST:
             if component_type not in scope.request_instances:
                 instance = self._construct(definition, scope)
                 await self._enter(instance, scope._exit_stack, scope._async_exit_stack)
                 scope.request_instances[component_type] = instance
-            return scope.request_instances[component_type]  # type: ignore[return-value]
-        return self._construct(definition, scope)  # type: ignore[return-value]
+            return cast(T, scope.request_instances[component_type])
+        return cast(T, self._construct(definition, scope))
 
     def _construct(self, definition: ComponentDefinition, scope: Scope | None) -> object:
         arguments: dict[str, object] = {}
@@ -91,9 +91,9 @@ class Container:
 
     async def _enter(self, instance: object, sync_stack: ExitStack, async_stack: AsyncExitStack) -> None:
         if hasattr(instance, "__aenter__") and hasattr(instance, "__aexit__"):
-            await async_stack.enter_async_context(instance)  # type: ignore[arg-type]
+            await async_stack.enter_async_context(cast(Any, instance))
         elif hasattr(instance, "__enter__") and hasattr(instance, "__exit__"):
-            sync_stack.enter_context(instance)  # type: ignore[arg-type]
+            sync_stack.enter_context(cast(Any, instance))
 
     def validate(self) -> None:
         return None
