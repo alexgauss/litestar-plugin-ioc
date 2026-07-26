@@ -1,3 +1,5 @@
+from .autowired import AutowiredProvide, autowired
+from .container import Container
 from .exceptions import (
     CircularDependencyError,
     ComponentConstructionError,
@@ -14,10 +16,12 @@ from .plugin import IoCPlugin
 from .scope import Scope
 
 __all__ = [
+    "AutowiredProvide",
     "CircularDependencyError",
     "ComponentConstructionError",
     "ComponentDiscoveryError",
     "ComponentNotRegisteredError",
+    "Container",
     "ContainerNotAvailableError",
     "InvalidLifetimeDependencyError",
     "IoCError",
@@ -25,12 +29,8 @@ __all__ = [
     "Lifetime",
     "MissingTypeAnnotationError",
     "RequestScoped",
-    "Singleton",
     "Scope",
+    "Singleton",
     "UnsupportedDependencyError",
-    "AutowiredProvide",
-    "Container",
     "autowired",
 ]
-from .autowired import AutowiredProvide, autowired
-from .container import Container
