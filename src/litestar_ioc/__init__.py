@@ -21,9 +21,16 @@ __all__ = [
     "ContainerNotAvailableError",
     "InvalidLifetimeDependencyError",
     "IoCError",
+    "IoCPlugin",
     "Lifetime",
     "MissingTypeAnnotationError",
     "RequestScoped",
     "Singleton",
+    "Scope",
     "UnsupportedDependencyError",
+    "AutowiredProvide",
+    "Container",
+    "autowired",
 ]
+from .autowired import AutowiredProvide, autowired
+from .container import Container
