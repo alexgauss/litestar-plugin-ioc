@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "litestar-plugin-ioc"
+version = "0.1.0"
+description = "A lightweight constructor-injection IoC container for Litestar"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["litestar>=2.24,<2.25"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=1", "ruff>=0.12", "mypy>=1.17"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/litestar_ioc"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
